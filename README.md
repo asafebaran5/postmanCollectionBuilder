@@ -10,6 +10,7 @@ This project is a command-line interface (CLI) tool developed in Python that aut
 * **Automatic Test Generation**: Automatically creates a robustness test suite.
 * **Organized Structure**: Organizes tests into distinct folders for easy navigation: `Operation Flow`, `Headers Tests`, `Body Tests`, and `Params Tests`.
 * **Wide Test Coverage**: Generates tests for various scenarios, such as empty, null, and missing fields, invalid data types (strings, numbers, and **booleans**), and oversized values.
+* **Dynamic Variable Parsing**: Supports a `{{var>>example}}` syntax to use Postman variables in the "Happy Path" while using the example value for generating robustness tests.
 * **Batch Processing**: Allows you to input multiple cURL commands in a single session.
 * **Custom Output**: Saves the generated collections to a user-specified directory.
 * **Input Validation**: Checks if the provided input is a valid cURL command and gracefully ignores malformed headers to prevent crashes.
@@ -17,6 +18,29 @@ This project is a command-line interface (CLI) tool developed in Python that aut
 ## 🚀 How It Works
 
 The tool generates a Postman collection with the following structure:
+
+### Variable Handling with Examples
+
+To generate robust tests for fields that use Postman environment variables, the tool supports a special syntax: `{{variableName>>exampleValue}}`.
+
+This allows the generator to understand the *data type* of the variable.
+
+* **How it works:**
+    * The "Happy Path" request will use the actual variable name (e.g., `{{documentNumber}}`).
+    * All robustness tests (Invalid Type, Size, Null, etc.) will use the `exampleValue` (e.g., `12345678900`) to correctly generate tests.
+* **Where to use it:** This syntax works in the URL, query parameters, headers, and the request body.
+
+> **Important JSON Body Rule:**
+> When using this syntax inside a JSON body (`--data`), you **must** enclose it in quotes (`"..."`) for the parser to work, even if the example is a number or boolean. The tool will automatically convert the type.
+>
+> **Example `curl --data`:**
+> ```json
+> {
+>     "username": "{{user>>john_doe}}",
+>     "age": "{{userAge>>25}}",
+>     "is_active": "{{isActive>>true}}"
+> }
+> ```
 
 ### 📁 Body Tests
 If the original request has a JSON body, this folder will contain tests for each field.
@@ -37,6 +61,6 @@ If the original request has a JSON body, this folder will contain tests for each
     python main.py
     ```
 4.  The program will ask for the **folder name** to save the collections.
-5.  **Paste the cURL command** you want to test. To finalize multi-line input, press `Ctrl+D` (Linux/macOS) or `Ctrl+Z`+`Enter` (Windows).
+5.  **Paste the cURL command** you want to test. To finalize multi-line input, press `Enter` to skip a line and press `Ctrl+D` (Linux/macOS) or `Ctrl+Z`+`Enter` (Windows).
 6.  Enter a **name for the Postman collection**.
 7.  The program will ask for a new cURL. You can repeat the process or type `exit` to quit.

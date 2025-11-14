@@ -1,0 +1,4 @@
+.__pycache__/
+*.pyc
+postman_collections/
+.postman_collections.json
